@@ -1,0 +1,1262 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Radar de maturité IA - Équipe</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        /* 
+        =========================================
+        Styles généraux
+        =========================================
+        */
+
+        :root {
+            --primary-blue: #0b5ed7;
+            --primary-blue-light: #3f8cff;
+            --primary-blue-soft: #e5efff;
+            --dark: #111827;
+            --dark-soft: #4b5563;
+            --border-color: #e5e7eb;
+            --bg-light: #f3f4f6;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+            background: radial-gradient(circle at top left, #0b5ed70a, #000000);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow:
+                0 24px 60px rgba(15, 23, 42, 0.18),
+                0 0 0 1px rgba(148, 163, 184, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .page {
+                margin: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+
+        h1, h2, h3 {
+            color: var(--dark);
+            margin-top: 0;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            letter-spacing: 0.03em;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 0.4rem;
+        }
+
+        h3 {
+            font-size: 1.05rem;
+            margin-bottom: 0.2rem;
+        }
+
+        p {
+            margin-top: 0;
+        }
+
+        /* En-tête élégant */
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .title-block {
+            max-width: 620px;
+        }
+
+        .title-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary-blue-soft), #eef2ff);
+            color: var(--primary-blue);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+        }
+
+        .title-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(11, 94, 215, 0.25);
+        }
+
+        .header h1 {
+            margin: 10px 0 4px;
+        }
+
+        .header-subtitle {
+            color: var(--dark-soft);
+            font-size: 0.95rem;
+        }
+
+        .header-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--dark-soft);
+        }
+
+        .meta-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: #f9fafb;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        /* Layout principal */
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cartes */
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            padding: 16px 18px 18px;
+        }
+
+        .card + .card {
+            margin-top: 12px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--dark-soft);
+        }
+
+        .card-tag {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            color: var(--dark-soft);
+        }
+
+        .card-body {
+            font-size: 0.9rem;
+        }
+
+        /* Questionnaire */
+
+        .axis-block {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            background: #f9fafb;
+        }
+
+        .axis-name {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .axis-description {
+            font-size: 0.8rem;
+            color: var(--dark-soft);
+            margin-bottom: 8px;
+        }
+
+        .question {
+            margin-bottom: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+        }
+
+        .question-text {
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .scale {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .scale-label {
+            font-weight: 500;
+            color: var(--dark-soft);
+        }
+
+        .scale-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .scale-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .scale-option input[type="radio"] {
+            accent-color: var(--primary-blue);
+        }
+
+        /* Boutons */
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            border-radius: 999px;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.05s ease-out, box-shadow 0.05s ease-out, background 0.1s ease-out;
+        }
+
+        .btn-primary {
+            background: radial-gradient(circle at top left, #3f8cff, #0b5ed7);
+            color: #ffffff;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.45);
+        }
+
+        .btn-secondary {
+            background: #f9fafb;
+            border: 1px solid var(--border-color);
+            color: var(--dark-soft);
+        }
+
+        .btn-secondary:hover {
+            background: #f3f4f6;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px dashed var(--border-color);
+            color: var(--dark-soft);
+        }
+
+        .btn-ghost:hover {
+            background: #f9fafb;
+        }
+
+        .btn-icon {
+            font-size: 1rem;
+        }
+
+        /* Résultats */
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .score-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .score-main-value {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            line-height: 1.1;
+        }
+
+        .score-main-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--dark-soft);
+            margin-bottom: 6px;
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .level-debutant {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .level-avance {
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .level-expert {
+            background: #ecfdf3;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .level-description {
+            font-size: 0.85rem;
+            color: var(--dark-soft);
+            margin-top: 6px;
+        }
+
+        .axes-scores {
+            font-size: 0.82rem;
+            border-left: 2px solid var(--border-color);
+            padding-left: 10px;
+        }
+
+        .axes-scores-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .axes-scores-row span:first-child {
+            color: var(--dark-soft);
+        }
+
+        .axes-scores-row span:last-child {
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--dark-soft);
+            margin-top: 6px;
+        }
+
+        /* Barre graduée */
+
+        .bar-container {
+            margin-top: 10px;
+        }
+
+        .bar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--dark-soft);
+            margin-bottom: 4px;
+        }
+
+        .bar-track {
+            position: relative;
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #fee2e2, #fef3c7, #dcfce7);
+            overflow: hidden;
+        }
+
+        .bar-thresholds {
+            position: absolute;
+            inset: 0;
+            display: flex;
+        }
+
+        .bar-threshold {
+            flex: 1;
+            border-right: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .bar-indicator {
+            position: absolute;
+            top: -5px;
+            width: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bar-indicator-marker {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 8px solid #111827;
+        }
+
+        .bar-indicator-value {
+            position: absolute;
+            top: 8px;
+            transform: translateX(-50%);
+            padding-top: 3px;
+            font-size: 0.7rem;
+            color: var(--dark-soft);
+        }
+
+        /* Radar */
+
+        .chart-container {
+            margin-top: 16px;
+            display: grid;
+            grid-template-rows: auto auto;
+            gap: 16px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: radial-gradient(circle at top, #e0edff, #ffffff);
+            padding: 10px;
+        }
+
+        .chart-title {
+            position: absolute;
+            top: 6px;
+            left: 10px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #374151;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            font-size: 0.75rem;
+            color: var(--dark-soft);
+            margin-top: 4px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .legend-swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+        }
+
+        .legend-swatch-radar {
+            background: var(--primary-blue);
+        }
+
+        .legend-swatch-grid {
+            background: #9ca3af;
+        }
+
+        /* Alertes / erreurs */
+
+        .alert {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            padding: 8px 10px;
+            border-radius: 8px;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        /* Impression */
+
+        @media print {
+            body {
+                background: #ffffff;
+            }
+
+            .page {
+                box-shadow: none;
+                margin: 0;
+                max-width: 100%;
+                border-radius: 0;
+            }
+
+            .actions {
+                display: none;
+            }
+
+            .btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <!-- En-tête -->
+    <header class="header">
+        <div class="title-block">
+            <div class="title-badge">
+                <span class="title-badge-dot"></span>
+                Radar de maturité IA – Équipe
+            </div>
+            <h1>Diagnostic de maturité IA</h1>
+            <p class="header-subtitle">
+                Évaluez le niveau de maturité IA de votre équipe sur trois axes : culture, pratiques et fiabilité des usages.
+            </p>
+        </div>
+        <div class="header-meta">
+            <div class="meta-pill">
+                <span class="meta-label">Échelle :</span> plutôt pas d’accord → tout à fait d’accord
+            </div>
+            <div class="meta-pill">
+                <span class="meta-label">Niveaux :</span> Débutant · Avancé · Expert
+            </div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <!-- Colonne gauche : questionnaire -->
+        <section>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Questionnaire</div>
+                    <div class="card-tag">6 questions · 3 axes</div>
+                </div>
+                <div class="card-body">
+                    <!-- Axe 1 -->
+                    <div class="axis-block" data-axis="1">
+                        <div class="axis-name">Axe 1 — Culture & acculturation IA</div>
+                        <div class="axis-description">
+                            Compréhension des enjeux, usages possibles, limites et impacts de l’IA dans le métier et au sein de l’équipe.
+                        </div>
+
+                        <div class="question" data-question-id="q1">
+                            <div class="question-text">
+                                1. Je comprends clairement ce que l’IA peut apporter à mon métier et aux missions de l’équipe.
+                            </div>
+                            <div class="scale">
+                                <span class="scale-label">Votre position :</span>
+                                <div class="scale-options">
+                                    <label class="scale-option">
+                                        <input type="radio" name="q1" value="1">
+                                        <span>Plutôt pas d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q1" value="2">
+                                        <span>Plutôt d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q1" value="3">
+                                        <span>D’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q1" value="4">
+                                        <span>Tout à fait d’accord</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-id="q2">
+                            <div class="question-text">
+                                2. Je me sens à l’aise pour discuter d’IA et partager des idées d’usage avec mes collègues.
+                            </div>
+                            <div class="scale">
+                                <span class="scale-label">Votre position :</span>
+                                <div class="scale-options">
+                                    <label class="scale-option">
+                                        <input type="radio" name="q2" value="1">
+                                        <span>Plutôt pas d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q2" value="2">
+                                        <span>Plutôt d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q2" value="3">
+                                        <span>D’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q2" value="4">
+                                        <span>Tout à fait d’accord</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Axe 2 -->
+                    <div class="axis-block" data-axis="2">
+                        <div class="axis-name">Axe 2 — Compétences & pratiques IA</div>
+                        <div class="axis-description">
+                            Capacité à utiliser l’IA au quotidien : qualité des prompts, choix des outils, structuration et efficacité des usages.
+                        </div>
+
+                        <div class="question" data-question-id="q3">
+                            <div class="question-text">
+                                3. J’utilise régulièrement l’IA pour gagner du temps (analyse, rédaction, synthèse, structuration).
+                            </div>
+                            <div class="scale">
+                                <span class="scale-label">Votre position :</span>
+                                <div class="scale-options">
+                                    <label class="scale-option">
+                                        <input type="radio" name="q3" value="1">
+                                        <span>Plutôt pas d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q3" value="2">
+                                        <span>Plutôt d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q3" value="3">
+                                        <span>D’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q3" value="4">
+                                        <span>Tout à fait d’accord</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-id="q4">
+                            <div class="question-text">
+                                4. Je sais formuler des demandes efficaces (prompts) pour obtenir des résultats de qualité.
+                            </div>
+                            <div class="scale">
+                                <span class="scale-label">Votre position :</span>
+                                <div class="scale-options">
+                                    <label class="scale-option">
+                                        <input type="radio" name="q4" value="1">
+                                        <span>Plutôt pas d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q4" value="2">
+                                        <span>Plutôt d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q4" value="3">
+                                        <span>D’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q4" value="4">
+                                        <span>Tout à fait d’accord</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Axe 3 -->
+                    <div class="axis-block" data-axis="3">
+                        <div class="axis-name">Axe 3 — Qualité & fiabilité des usages IA</div>
+                        <div class="axis-description">
+                            Vérification des résultats, gestion des biais, respect de la confidentialité et du cadre éthique dans les usages de l’IA.
+                        </div>
+
+                        <div class="question" data-question-id="q5">
+                            <div class="question-text">
+                                5. Je vérifie systématiquement les réponses de l’IA et je sais détecter les erreurs.
+                            </div>
+                            <div class="scale">
+                                <span class="scale-label">Votre position :</span>
+                                <div class="scale-options">
+                                    <label class="scale-option">
+                                        <input type="radio" name="q5" value="1">
+                                        <span>Plutôt pas d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q5" value="2">
+                                        <span>Plutôt d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q5" value="3">
+                                        <span>D’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q5" value="4">
+                                        <span>Tout à fait d’accord</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question" data-question-id="q6">
+                            <div class="question-text">
+                                6. Je respecte les règles internes (confidentialité, sécurité, éthique) lorsque j’utilise l’IA.
+                            </div>
+                            <div class="scale">
+                                <span class="scale-label">Votre position :</span>
+                                <div class="scale-options">
+                                    <label class="scale-option">
+                                        <input type="radio" name="q6" value="1">
+                                        <span>Plutôt pas d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q6" value="2">
+                                        <span>Plutôt d’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q6" value="3">
+                                        <span>D’accord</span>
+                                    </label>
+                                    <label class="scale-option">
+                                        <input type="radio" name="q6" value="4">
+                                        <span>Tout à fait d’accord</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="actions">
+                        <button type="button" class="btn btn-primary" id="btn-calc">
+                            <span class="btn-icon">⚙️</span>
+                            <span>Calculer les scores</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btn-reset">
+                            <span class="btn-icon">↺</span>
+                            <span>Réinitialiser</span>
+                        </button>
+                        <button type="button" class="btn btn-ghost" id="btn-print">
+                            <span class="btn-icon">🖨️</span>
+                            <span>Imprimer / Exporter en PDF</span>
+                        </button>
+                    </div>
+
+                    <div id="message-area"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colonne droite : résultats -->
+        <section>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Résultats</div>
+                    <div class="card-tag">Calcul automatique</div>
+                </div>
+                <div class="card-body">
+                    <div class="score-summary">
+                        <div>
+                            <div class="score-main-label">Score global IA (moyenne des 3 axes)</div>
+                            <div class="score-main-value" id="global-score">–</div>
+                            <div id="level-badge" class="level-badge" style="display:none;"></div>
+                            <div class="level-description" id="level-description" style="display:none;"></div>
+                        </div>
+                        <div class="axes-scores">
+                            <div class="axes-scores-row">
+                                <span>Axe 1 — Culture & acculturation IA</span>
+                                <span id="axis1-score">–</span>
+                            </div>
+                            <div class="axes-scores-row">
+                                <span>Axe 2 — Compétences & pratiques IA</span>
+                                <span id="axis2-score">–</span>
+                            </div>
+                            <div class="axes-scores-row">
+                                <span>Axe 3 — Qualité & fiabilité des usages IA</span>
+                                <span id="axis3-score">–</span>
+                            </div>
+                            <div class="helper-text">
+                                Le score de chaque axe est la moyenne des réponses associées (de 1 à 4).
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barre graduée -->
+                    <div class="bar-container">
+                        <div class="bar-labels">
+                            <span>Débutant (1,0 à 2,0)</span>
+                            <span>Avancé (2,1 à 3,6)</span>
+                            <span>Expert (3,7 à 4,0)</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-thresholds">
+                                <div class="bar-threshold"></div>
+                                <div class="bar-threshold"></div>
+                                <div class="bar-threshold" style="border-right:none;"></div>
+                            </div>
+                            <div class="bar-indicator" id="bar-indicator">
+                                <div class="bar-indicator-marker"></div>
+                                <div class="bar-indicator-value" id="bar-indicator-value">–</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Graphiques -->
+                    <div class="chart-container">
+                        <!-- Radar -->
+                        <div class="chart-wrapper">
+                            <div class="chart-title">Radar de maturité par axe</div>
+                            <canvas id="radarCanvas" width="340" height="280"></canvas>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <span class="legend-swatch legend-swatch-grid"></span>
+                                    <span>Grille (1 à 4)</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-swatch legend-swatch-radar"></span>
+                                    <span>Score par axe</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="helper-text" style="margin-top:10px;">
+                        Utilisez le bouton <strong>« Imprimer / Exporter en PDF »</strong> pour générer un PDF de ce diagnostic
+                        (impression navigateur, sans envoi de données).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte niveaux de maturité -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Niveaux de maturité IA</div>
+                    <div class="card-tag">Référentiel</div>
+                </div>
+                <div class="card-body">
+                    <div style="font-size:0.85rem;">
+                        <p>
+                            <strong>Débutant (1,0 à 2,0)</strong> — L’équipe découvre l’IA et ses usages possibles. Les connaissances
+                            sont limitées et les outils sont utilisés de manière ponctuelle, sans méthodologie ni intégration dans les processus.
+                        </p>
+                        <p>
+                            <strong>Avancé (2,1 à 3,6)</strong> — L’équipe utilise régulièrement des outils d’IA. Les usages sont structurés
+                            et commencent à améliorer la productivité et la qualité, mais ne sont pas encore complètement industrialisés ou partagés à grande échelle.
+                        </p>
+                        <p>
+                            <strong>Expert (3,7 à 4,0)</strong> — L’équipe maîtrise l’IA de manière stratégique : intégration dans les processus,
+                            automatisations, optimisation continue, documentation et diffusion des pratiques. L’équipe devient un moteur d’innovation IA.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // Utilitaires
+    // ============================================
+
+    function getNumericValue(name) {
+        const selected = document.querySelector('input[name="' + name + '"]:checked');
+        if (!selected) return null;
+        return parseInt(selected.value, 10);
+    }
+
+    function average(values) {
+        if (!values.length) return null;
+        const sum = values.reduce((acc, v) => acc + v, 0);
+        return sum / values.length;
+    }
+
+    function roundToTwo(num) {
+        return Math.round(num * 100) / 100;
+    }
+
+    // ============================================
+    // Gestion des niveaux
+    // ============================================
+
+    function getLevel(score) {
+        if (score === null || isNaN(score)) return null;
+
+        if (score >= 1.0 && score <= 2.0) {
+            return {
+                key: 'debutant',
+                label: 'Niveau : Débutant',
+                description: "L’équipe est au début de son usage de l’IA. Les pratiques sont ponctuelles, non structurées et encore peu partagées.",
+                className: 'level-debutant'
+            };
+        } else if (score >= 2.1 && score <= 3.6) {
+            return {
+                key: 'avance',
+                label: 'Niveau : Avancé',
+                description: "L’équipe utilise régulièrement l’IA avec des pratiques structurées. Les gains sont visibles mais encore perfectibles et peu industrialisés.",
+                className: 'level-avance'
+            };
+        } else if (score >= 3.7 && score <= 4.0) {
+            return {
+                key: 'expert',
+                label: 'Niveau : Expert',
+                description: "L’équipe est un véritable moteur d’innovation IA : intégration dans les processus, automatisation, amélioration continue et partage des pratiques.",
+                className: 'level-expert'
+            };
+        } else {
+            return null;
+        }
+    }
+
+    // ============================================
+    // Radar
+    // ============================================
+
+    function drawRadar(axisScores) {
+        const canvas = document.getElementById('radarCanvas');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+
+        const width = canvas.width;
+        const height = canvas.height;
+
+        // Clear
+        ctx.clearRect(0, 0, width, height);
+
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const maxRadius = Math.min(width, height) / 2 - 35;
+
+        const axes = [
+            { label: 'Culture & acculturation', angle: -Math.PI / 2 },
+            { label: 'Compétences & pratiques', angle: (-Math.PI / 2) + (2 * Math.PI / 3) },
+            { label: 'Qualité & fiabilité', angle: (-Math.PI / 2) + (4 * Math.PI / 3) }
+        ];
+
+        const maxScore = 4;
+
+        // grille
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.9)';
+        ctx.lineWidth = 0.5;
+
+        const levels = 4; // pour 1, 2, 3, 4
+        for (let i = 1; i <= levels; i++) {
+            const radius = (maxRadius / levels) * i;
+            ctx.beginPath();
+            axes.forEach((axis, index) => {
+                const x = centerX + radius * Math.cos(axis.angle);
+                const y = centerY + radius * Math.sin(axis.angle);
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.closePath();
+            ctx.stroke();
+        }
+
+        // axes
+        axes.forEach(axis => {
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(
+                centerX + maxRadius * Math.cos(axis.angle),
+                centerY + maxRadius * Math.sin(axis.angle)
+            );
+            ctx.stroke();
+        });
+
+        ctx.restore();
+
+        // étiquettes
+        ctx.save();
+        ctx.fillStyle = '#111827';
+        ctx.font = '11px "Poppins", system-ui, sans-serif';
+        axes.forEach((axis, index) => {
+            const labelRadius = maxRadius + 16;
+            const x = centerX + labelRadius * Math.cos(axis.angle);
+            const y = centerY + labelRadius * Math.sin(axis.angle);
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(axis.label, x, y);
+        });
+        ctx.restore();
+
+        // polygone des scores si disponibles
+        if (axisScores && axisScores.length === 3 && axisScores.every(s => s !== null)) {
+            ctx.save();
+            ctx.beginPath();
+            axisScores.forEach((score, index) => {
+                const axis = axes[index];
+                const ratio = score / maxScore;
+                const radius = maxRadius * ratio;
+                const x = centerX + radius * Math.cos(axis.angle);
+                const y = centerY + radius * Math.sin(axis.angle);
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(11, 94, 215, 0.20)';
+            ctx.strokeStyle = 'rgba(11, 94, 215, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+
+            // petits points sur les sommets
+            axisScores.forEach((score, index) => {
+                const axis = axes[index];
+                const ratio = score / maxScore;
+                const radius = maxRadius * ratio;
+                const x = centerX + radius * Math.cos(axis.angle);
+                const y = centerY + radius * Math.sin(axis.angle);
+
+                ctx.beginPath();
+                ctx.arc(x, y, 3.5, 0, 2 * Math.PI);
+                ctx.fillStyle = '#0b5ed7';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+    }
+
+    // ============================================
+    // Mise à jour de la barre graduée
+    // ============================================
+
+    function updateBar(score) {
+        const indicator = document.getElementById('bar-indicator');
+        const indicatorValue = document.getElementById('bar-indicator-value');
+
+        if (!indicator || !indicatorValue) return;
+
+        if (score === null || isNaN(score)) {
+            indicator.style.left = '0%';
+            indicatorValue.textContent = '–';
+            return;
+        }
+
+        // score 1 → 4 -> position 0% → 100%
+        const ratio = (score - 1) / (4 - 1);
+        const percentage = Math.min(100, Math.max(0, ratio * 100));
+        indicator.style.left = percentage + '%';
+        indicatorValue.textContent = score.toFixed(2);
+    }
+
+    // ============================================
+    // Calcul et affichage
+    // ============================================
+
+    function calculateScores() {
+        const messageArea = document.getElementById('message-area');
+        messageArea.innerHTML = '';
+
+        // Récupérer les réponses
+        const q1 = getNumericValue('q1');
+        const q2 = getNumericValue('q2');
+        const q3 = getNumericValue('q3');
+        const q4 = getNumericValue('q4');
+        const q5 = getNumericValue('q5');
+        const q6 = getNumericValue('q6');
+
+        const unanswered = [];
+        if (q1 === null) unanswered.push('1');
+        if (q2 === null) unanswered.push('2');
+        if (q3 === null) unanswered.push('3');
+        if (q4 === null) unanswered.push('4');
+        if (q5 === null) unanswered.push('5');
+        if (q6 === null) unanswered.push('6');
+
+        if (unanswered.length > 0) {
+            const div = document.createElement('div');
+            div.className = 'alert alert-error';
+            div.textContent = 'Merci de répondre à toutes les questions (question(s) manquante(s) : ' + unanswered.join(', ') + ').';
+            messageArea.appendChild(div);
+            return;
+        }
+
+        // Calcul des scores par axe
+        const axis1 = average([q1, q2]);
+        const axis2 = average([q3, q4]);
+        const axis3 = average([q5, q6]);
+
+        const axis1Rounded = roundToTwo(axis1);
+        const axis2Rounded = roundToTwo(axis2);
+        const axis3Rounded = roundToTwo(axis3);
+
+        // Score global = moyenne des 3 axes
+        const globalScore = average([axis1, axis2, axis3]);
+        const globalRounded = roundToTwo(globalScore);
+
+        // Affichage des scores
+        document.getElementById('axis1-score').textContent = axis1Rounded.toFixed(2);
+        document.getElementById('axis2-score').textContent = axis2Rounded.toFixed(2);
+        document.getElementById('axis3-score').textContent = axis3Rounded.toFixed(2);
+        document.getElementById('global-score').textContent = globalRounded.toFixed(2);
+
+        // Niveau & description
+        const levelInfo = getLevel(globalRounded);
+        const levelBadge = document.getElementById('level-badge');
+        const levelDesc = document.getElementById('level-description');
+
+        if (levelInfo) {
+            levelBadge.style.display = 'inline-flex';
+            levelBadge.textContent = levelInfo.label;
+            levelBadge.className = 'level-badge ' + levelInfo.className;
+
+            levelDesc.style.display = 'block';
+            levelDesc.textContent = levelInfo.description;
+        } else {
+            levelBadge.style.display = 'none';
+            levelDesc.style.display = 'none';
+        }
+
+        // Mettre à jour la barre
+        updateBar(globalRounded);
+
+        // Mettre à jour le radar
+        drawRadar([axis1Rounded, axis2Rounded, axis3Rounded]);
+
+        // Message info
+        const info = document.createElement('div');
+        info.className = 'alert alert-info';
+        info.textContent = 'Les scores ont été calculés. Vous pouvez imprimer ou exporter en PDF le diagnostic si besoin.';
+        messageArea.appendChild(info);
+    }
+
+    function resetForm() {
+        // Réinitialiser les radios
+        const radios = document.querySelectorAll('input[type="radio"]');
+        radios.forEach(r => r.checked = false);
+
+        // Réinitialiser les résultats
+        document.getElementById('axis1-score').textContent = '–';
+        document.getElementById('axis2-score').textContent = '–';
+        document.getElementById('axis3-score').textContent = '–';
+        document.getElementById('global-score').textContent = '–';
+
+        const levelBadge = document.getElementById('level-badge');
+        const levelDesc = document.getElementById('level-description');
+        levelBadge.style.display = 'none';
+        levelDesc.style.display = 'none';
+
+        updateBar(null);
+        drawRadar([null, null, null]);
+
+        const messageArea = document.getElementById('message-area');
+        messageArea.innerHTML = '';
+    }
+
+    function setup() {
+        // Boutons
+        const btnCalc = document.getElementById('btn-calc');
+        const btnReset = document.getElementById('btn-reset');
+        const btnPrint = document.getElementById('btn-print');
+
+        if (btnCalc) {
+            btnCalc.addEventListener('click', calculateScores);
+        }
+        if (btnReset) {
+            btnReset.addEventListener('click', resetForm);
+        }
+        if (btnPrint) {
+            btnPrint.addEventListener('click', function () {
+                window.print();
+            });
+        }
+
+        // Radar de base (vide)
+        drawRadar([null, null, null]);
+    }
+
+    document.addEventListener('DOMContentLoaded', setup);
+</script>
+</body>
+</html>
